@@ -1,0 +1,24 @@
+<div class="panel-container">
+  <aside class="panel-sidebar">
+    <div class="sidebar-header">
+      <h2>Mi Cuenta</h2>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/panelusuario/perfil" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-user"></i> Perfil
+      </a>
+      <a routerLink="/panelusuario/reservas" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-calendar"></i> Mis reservas
+      </a>
+      <a routerLink="/panelusuario/pagos" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-credit-card"></i> Historial de pagos
+      </a>
+      <a routerLink="/panelusuario/servicios" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-concierge"></i> Mis servicios
+      </a>
+    </nav>
+  </aside>
+  <main class="panel-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

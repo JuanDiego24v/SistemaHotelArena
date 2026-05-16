@@ -1,0 +1,54 @@
+<div class="panel-section">
+  <div class="section-header">
+    <h1 class="section-title">Mis Reservas</h1>
+    <p class="section-desc">Revisa el estado de tus estancias actuales y pasadas en Hotel Arena.</p>
+  </div>
+
+  <div *ngIf="loading" class="loading-state glass-panel">
+    <div class="spinner"></div>
+    <p>Cargando tus reservas...</p>
+  </div>
+
+  <div *ngIf="error" class="error-state glass-panel">
+    <i class="icon-warning"></i>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!loading && !error" class="reservas-container glass-panel">
+    <div *ngIf="reservas.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="icon-calendar"></i></div>
+      <h3>Aún no tienes reservas registradas</h3>
+      <p>Descubre nuestras habitaciones y planifica tu próxima escapada.</p>
+      <a routerLink="/rooms" class="btn-primary mt-3">Ver Habitaciones</a>
+    </div>
+
+    <div *ngIf="reservas.length > 0" class="table-responsive">
+      <table class="elegant-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Habitación (ID)</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
+            <th>Costo Total</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let res of reservas">
+            <td class="id-col">#{{ res.idReserva }}</td>
+            <td>Hab. {{ res.idHabitacion }}</td>
+            <td class="date-col">{{ res.fechaInicio | date:'mediumDate' }}</td>
+            <td class="date-col">{{ res.fechaFin | date:'mediumDate' }}</td>
+            <td class="price-col">S/ {{ res.costoTotal | number:'1.2-2' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + res.estado.toLowerCase()">
+                {{ res.estado }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

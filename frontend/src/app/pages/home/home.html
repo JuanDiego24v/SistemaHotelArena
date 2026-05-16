@@ -1,0 +1,172 @@
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+      <p class="hero-eyebrow">Bienvenido a Hotel Arena</p>
+      <h1 class="hero-title">Donde el <em>lujo</em><br>se encuentra<br>con la calma</h1>
+      <p class="hero-subtitle">Lima · Perú</p>
+      <div class="search-bar">
+          <div class="search-field">
+              <span class="field-label">Llegada</span>
+              <input type="date" class="field-input" [(ngModel)]="checkin">
+          </div>
+
+          <div class="search-field">
+              <span class="field-label">Salida</span>
+              <input type="date" class="field-input" [(ngModel)]="checkout">
+          </div>
+
+          <div class="search-field">
+              <span class="field-label">Huéspedes</span>
+              <select class="field-input" [(ngModel)]="huespedes">
+                  <option value="1">1 Huésped</option>
+                  <option value="2">2 Huéspedes</option>
+                  <option value="3">3 Huéspedes</option>
+                  <option value="4">4 Huéspedes</option>
+              </select>
+          </div>
+
+          <button class="search-btn" (click)="buscarDisponibilidad()">
+              Buscar<br>Disponibilidad
+          </button>
+      </div>
+  </div>
+  <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Descubrir</span>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<div class="experience">
+  <div class="exp-image">
+      <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900&q=80" alt="Interior hotel">
+  </div>
+  <div class="exp-content">
+      <p class="section-tag">Nuestra Esencia</p>
+      <h2 class="section-title">Una experiencia <em>diseñada</em> para ti</h2>
+      <p class="section-desc">Hotel Arena combina arquitectura contemporánea con la calidez del servicio
+          personalizado.
+          Cada detalle ha sido cuidado para crear estancias memorables en el corazón de Lima.</p>
+      <div class="exp-stats">
+          <div>
+              <div class="stat-num">48</div>
+              <div class="stat-label">Habitaciones</div>
+          </div>
+          <div>
+              <div class="stat-num">3</div>
+              <div class="stat-label">Categorías</div>
+          </div>
+          <div>
+              <div class="stat-num">99%</div>
+              <div class="stat-label">Satisfacción</div>
+          </div>
+      </div>
+  </div>
+</div>
+
+<!-- ROOMS PREVIEW -->
+<section class="rooms-preview">
+  <p class="section-tag">Nuestras Habitaciones</p>
+  <h2 class="section-title">Confort en <em>cada categoría</em></h2>
+  <p class="section-desc">Desde nuestra habitación Estándar hasta la Suite Premium, todas diseñadas con materiales
+      de primera y amenidades completas.</p>
+  <span class="divider-gold"></span>
+  <div class="rooms-grid">
+      @for (tipo of tiposHabitacionPreview(); track tipo.id) {
+          <div class="room-card" (click)="goToRooms()">
+              <img [src]="obtenerImagen(tipo.nombre)" [alt]="tipo.nombre">
+              <div class="room-overlay">
+                  <span class="room-cat">{{tipo.nombre}}</span>
+                  <div class="room-name">{{tipo.nombre}}</div>
+                  <div class="room-price">Capacidad: <span>{{tipo.capacidad}} personas</span></div>
+              </div>
+              <a routerLink="/rooms" class="room-arrow">→</a>
+          </div>
+      }
+  </div>
+  <div class="view-all">
+      <a routerLink="/rooms" class="btn-outline">Ver todas las habitaciones</a>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section class="amenities">
+  <div class="amenities-inner">
+      <div class="amenities-intro">
+          <p class="section-tag">Servicios</p>
+          <h2 class="section-title">Más que una <em>estancia</em></h2>
+          <p class="section-desc">Disfruta de instalaciones de primer nivel diseñadas para tu bienestar y
+              productividad.</p>
+      </div>
+      <div class="amenities-grid">
+          <div class="amenity-item">
+              <div class="amenity-icon">☕</div>
+              <div class="amenity-name">Desayuno Buffet</div>
+              <div class="amenity-desc">Variedad de productos locales y frescos cada mañana.</div>
+          </div>
+          <div class="amenity-item">
+              <div class="amenity-icon">📶</div>
+              <div class="amenity-name">Wi-Fi Alta Velocidad</div>
+              <div class="amenity-desc">Conexión estable en todas las áreas del hotel.</div>
+          </div>
+          <div class="amenity-item">
+              <div class="amenity-icon">🚗</div>
+              <div class="amenity-name">Estacionamiento</div>
+              <div class="amenity-desc">Seguro y gratuito para todos nuestros huéspedes.</div>
+          </div>
+          <div class="amenity-item">
+              <div class="amenity-icon">🏊</div>
+              <div class="amenity-name">Piscina & Spa</div>
+              <div class="amenity-desc">Zona de relajación abierta de 8:00 AM a 10:00 PM.</div>
+          </div>
+      </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial">
+  <div class="stars">★★★★★</div>
+  <p class="testimonial-text">"La atención al detalle y la calidez del personal hicieron que mi viaje de negocios
+      se sintiera como unas vacaciones. Definitivamente mi hotel favorito en Lima."</p>
+  <p class="testimonial-author">— Elena Rodriguez, Madrid</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+      <div class="footer-brand">
+          <span class="wordmark">Hotel Arena</span>
+          <p>Elevando el estándar de hospitalidad en el corazón de Lima desde 2018.</p>
+      </div>
+      <div class="footer-col">
+          <h4>Navegación</h4>
+          <ul>
+              <li><a routerLink="/">Inicio</a></li>
+              <li><a routerLink="/rooms">Habitaciones</a></li>
+              <li><a href="#">Servicios</a></li>
+              <li><a routerLink="/login">Mi Cuenta</a></li>
+          </ul>
+      </div>
+      <div class="footer-col">
+          <h4>Contacto</h4>
+          <ul>
+              <li><a href="#">Av. La Marina 123, Lima</a></li>
+              <li><a href="#">+51 1 234 5678</a></li>
+              <li><a href="#">reservas&#64;hotelarena.pe</a></li>
+          </ul>
+      </div>
+      <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+              <li><a href="#">Privacidad</a></li>
+              <li><a href="#">Términos</a></li>
+              <li><a href="#">Cookies</a></li>
+          </ul>
+      </div>
+  </div>
+  <div class="footer-bottom">
+      <span>© 2026 Hotel Arena. Todos los derechos reservados.</span>
+      <span>Diseñado con pasión en Perú.</span>
+  </div>
+</footer>

@@ -1,0 +1,51 @@
+<div class="panel-section">
+  <div class="section-header">
+    <h1 class="section-title">Historial de Pagos</h1>
+    <p class="section-desc">Consulta tus facturas y comprobantes de transacciones recientes.</p>
+  </div>
+
+  <div *ngIf="loading" class="loading-state glass-panel">
+    <div class="spinner"></div>
+    <p>Cargando tu historial financiero...</p>
+  </div>
+
+  <div *ngIf="error" class="error-state glass-panel">
+    <i class="icon-warning"></i>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!loading && !error" class="pagos-container glass-panel">
+    <div *ngIf="pagos.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="icon-credit-card"></i></div>
+      <h3>No hay pagos registrados</h3>
+      <p>Tus comprobantes de pago aparecerán aquí una vez realices una reserva.</p>
+    </div>
+
+    <div *ngIf="pagos.length > 0" class="table-responsive">
+      <table class="elegant-table">
+        <thead>
+          <tr>
+            <th>Transacción</th>
+            <th>Reserva Asociada</th>
+            <th>Fecha de Pago</th>
+            <th>Monto Pagado</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let pago of pagos">
+            <td class="id-col">TXN-{{ pago.idPago }}</td>
+            <td>Reserva #{{ pago.idReserva }}</td>
+            <td class="date-col">{{ pago.fechaPago | date:'medium' }}</td>
+            <td class="price-col">S/ {{ pago.monto | number:'1.2-2' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + pago.estadoPago.toLowerCase()">
+                {{ pago.estadoPago }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

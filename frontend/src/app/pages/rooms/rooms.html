@@ -1,0 +1,151 @@
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+      <div>
+          <p class="page-tag">Catálogo de Habitaciones</p>
+          <h1 class="page-title">Encuentra tu <em>refugio</em><br>perfecto</h1>
+          <p class="page-desc">Selecciona entre nuestras tres categorías de habitaciones, cada una diseñada con
+              los más altos estándares de comodidad y elegancia.</p>
+      </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <button class="filter-btn" [class.active]="filter() === 'all'" (click)="filterRooms('all')">Todas</button>
+  <button class="filter-btn" [class.active]="filter() === 'estándar'" (click)="filterRooms('estándar')">Estándar</button>
+  <button class="filter-btn" [class.active]="filter() === 'deluxe'" (click)="filterRooms('deluxe')">Deluxe</button>
+  <button class="filter-btn" [class.active]="filter() === 'suite'" (click)="filterRooms('suite')">Suite Premium</button>
+</div>
+
+<!-- ROOMS -->
+<div class="rooms-section">
+  <div class="rooms-grid-small">
+      @if (loading()) {
+        <div class="loading">Cargando habitaciones...</div>
+      } @else if (errorMsg()) {
+        <div class="error-msg">{{errorMsg()}}</div>
+      } @else if (filteredRooms().length === 0) {
+        <p class="no-results">No se encontraron habitaciones disponibles.</p>
+      } @else {
+        @for (room of filteredRooms(); track room.id) {
+          <div class="room-card-small">
+              <div class="img-wrap">
+                  <img [src]="getRoomImage(room.tipoHabitacionNombre)" [alt]="room.tipoHabitacionNombre">
+              </div>
+              <div class="card-body">
+                  <p class="room-cat">{{room.tipoHabitacionNombre}}</p>
+                  <h3 class="room-title">Habitación {{room.numero}}</h3>
+                  <p class="room-subtitle">Capacidad: {{getCapacidadText(room.tipoHabitacionNombre)}}</p>
+                  <div class="room-features" [innerHTML]="getFeaturesHTML(room.tipoHabitacionNombre)"></div>
+                  <div class="badge" [class.badge-available]="room.estado === 'DISPONIBLE'" [class.badge-limited]="room.estado !== 'DISPONIBLE'">
+                      {{room.estado}}
+                  </div>
+                  <div class="price-row">
+                      <div class="price-amount">S/ {{room.precio}}</div>
+                      <div class="price-suffix">/ noche</div>
+                  </div>
+                  <button class="btn-reservar" 
+                          [disabled]="room.estado !== 'DISPONIBLE'" 
+                          (click)="openModal(room)">
+                      {{room.estado === 'DISPONIBLE' ? 'Reservar Ahora' : 'No Disponible'}}
+                  </button>
+              </div>
+          </div>
+        }
+      }
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer-simple">
+  <span class="wordmark">Hotel Arena</span>
+  <span>© 2026 Hotel Arena · Lima, Perú</span>
+</footer>
+
+<!-- RESERVATION MODAL -->
+<div class="modal-overlay" [class.open]="isModalOpen()" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+          <p class="modal-tag">Formulario de Reserva</p>
+          <h3 class="modal-title">{{selectedRoom()?.tipoHabitacionNombre}}</h3>
+          <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+          <div class="reservation-summary">
+              <div>
+                  <div class="summary-label">Habitación</div>
+                  <div class="summary-value">{{selectedRoom()?.tipoHabitacionNombre}}</div>
+              </div>
+              <div class="summary-price">
+                  <div class="summary-label">Precio por noche</div>
+                  <div class="summary-value">S/ {{selectedRoom()?.precio}}</div>
+              </div>
+          </div>
+
+          <div class="form-row">
+              <div class="form-group">
+                  <label class="form-label">Nombre completo</label>
+                  <input type="text" class="form-input" placeholder="Juan Pérez" [(ngModel)]="reservaForm.nombre">
+              </div>
+              <div class="form-group">
+                  <label class="form-label">DNI / Pasaporte</label>
+                  <input type="text" class="form-input" placeholder="12345678" [(ngModel)]="reservaForm.dni">
+              </div>
+          </div>
+
+          <div class="form-row">
+              <div class="form-group">
+                  <label class="form-label">Teléfono</label>
+                  <input type="tel" class="form-input" placeholder="+51 999 999 999" [(ngModel)]="reservaForm.telefono">
+              </div>
+              <div class="form-group">
+                  <label class="form-label">Correo electrónico</label>
+                  <input type="email" class="form-input" placeholder="correo@ejemplo.com" [(ngModel)]="reservaForm.email">
+              </div>
+          </div>
+
+          <hr class="form-divider">
+
+          <div class="form-row">
+              <div class="form-group">
+                  <label class="form-label">Fecha de llegada</label>
+                  <input type="date" class="form-input" [(ngModel)]="reservaForm.checkin">
+              </div>
+              <div class="form-group">
+                  <label class="form-label">Fecha de salida</label>
+                  <input type="date" class="form-input" [(ngModel)]="reservaForm.checkout">
+              </div>
+          </div>
+
+          <div class="form-group">
+              <label class="form-label">Número de huéspedes</label>
+              <select class="form-input" [(ngModel)]="reservaForm.guestCount">
+                  <option value="1">1 huésped</option>
+                  <option value="2">2 huéspedes</option>
+                  <option value="3">3 huéspedes</option>
+                  <option value="4">4 huéspedes</option>
+              </select>
+          </div>
+
+          <button class="btn-confirm" (click)="confirmReservation()" [disabled]="isSubmitting()">
+              {{isSubmitting() ? 'Procesando...' : 'Confirmar Reserva'}}
+          </button>
+          <p class="modal-note">⚠️ El pago se realiza en recepción al momento del check-in.<br>Recibirás un código
+              de confirmación por correo electrónico.</p>
+      </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" [class.open]="isSuccessOpen()">
+  <div class="success-box">
+      <div class="success-icon">✓</div>
+      <h3 class="success-title">¡Reserva Confirmada!</h3>
+      <p class="success-msg">Tu solicitud ha sido registrada exitosamente. Revisa tu correo para los detalles.</p>
+      <div class="success-code">#HAR-{{reservaIdStr()}}</div>
+      <p class="success-msg" style="font-size:12px;">Estado de reserva: <strong>Pendiente de confirmación</strong>
+      </p>
+      <button class="btn-close-success" (click)="closeSuccess()">Cerrar</button>
+  </div>
+</div>

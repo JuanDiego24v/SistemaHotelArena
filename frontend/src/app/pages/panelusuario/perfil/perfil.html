@@ -1,0 +1,51 @@
+<div class="panel-section">
+  <div class="perfil-header">
+    <h1 class="section-title">Mi Perfil</h1>
+    <p class="section-desc">Gestiona tu información personal e identidad en el sistema.</p>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando información del perfil...</p>
+  </div>
+
+  <div *ngIf="error" class="error-state">
+    <i class="icon-warning"></i>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!loading && !error && cliente" class="perfil-card glass-panel">
+    
+    <div class="avatar-section">
+      <div class="avatar-circle">
+        <span class="avatar-initials">{{ getInitials() }}</span>
+      </div>
+      <h2 class="user-fullname">{{ cliente.nombre }} {{ cliente.apellido }}</h2>
+      <span class="user-role">Cliente VIP</span>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">Nombres</span>
+        <span class="info-value">{{ cliente.nombre }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Apellidos</span>
+        <span class="info-value">{{ cliente.apellido }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Correo Electrónico</span>
+        <span class="info-value">{{ cliente.correo }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Documento de Identidad</span>
+        <span class="info-value">{{ cliente.documento || 'No registrado' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Teléfono</span>
+        <span class="info-value">{{ cliente.telefono || 'No registrado' }}</span>
+      </div>
+    </div>
+    
+  </div>
+</div>
