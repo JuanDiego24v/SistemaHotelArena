@@ -127,26 +127,20 @@ public class ReservaService {
         return mapper.toResponse(reservaRepository.save(reserva));
     }
 
-    // CANCELAR (mejorado)
-    public ReservaResponse cancelarReserva(Long id) {
+    public List<ReservaResponse> obtenerReservasDelCliente() {
 
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        ReservaEntity reserva = obtenerReserva(id);
+        ClienteEntity cliente = clienteRepository.findByCorreo(email)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-        if (!reserva.getCliente().getCorreo().equals(email)) {
-            throw new RuntimeException("No autorizado");
-        }
+        List<ReservaEntity> reservas = reservaRepository.findByClienteIdCliente(cliente.getIdCliente());
 
-        if (reserva.getEstado().equals(EstadoReserva.CONFIRMADA)) {
-            throw new RuntimeException("No se puede cancelar una reserva confirmada");
-        }
-
-        reserva.setEstado(EstadoReserva.CANCELADA);
-
-        return mapper.toResponse(reservaRepository.save(reserva));
+        return reservas.stream()
+                .map(mapper::toResponse)
+                .toList();
     }
 
     // MODIFICAR
@@ -191,20 +185,78 @@ public class ReservaService {
         return mapper.toResponse(reservaRepository.save(reserva));
     }
 
-    public List<ReservaResponse> obtenerReservasDelCliente() {
+    // ===============================
+    // MÉTODOS PARA RECEPCIONISTA
+    // ===============================
+
+    // RF45
+    public ReservaResponse registrarCheckIn(Long id) {
+        ReservaEntity reserva = obtenerReserva(id);
+        if (reserva.getEstado() != EstadoReserva.CONFIRMADA && reserva.getEstado() != EstadoReserva.PENDIENTE) {
+            throw new RuntimeException("La reserva debe estar confirmada o pendiente para el check-in");
+        }
+        reserva.setEstado(EstadoReserva.HOSPEDADO);
+        // Podríamos marcar la habitación como OCUPADA aquí
+        reserva.getHabitacion().setEstado(com.proyecto.sistema_hotel.enums.EstadoHabitacion.OCUPADA);
+        return mapper.toResponse(reservaRepository.save(reserva));
+    }
+
+    // RF46
+    public ReservaResponse registrarCheckOut(Long id) {
+        ReservaEntity reserva = obtenerReserva(id);
+        if (reserva.getEstado() != EstadoReserva.HOSPEDADO) {
+            throw new RuntimeException("Solo se puede hacer check-out de huéspedes hospedados");
+        }
+        reserva.setEstado(EstadoReserva.COMPLETADA);
+        // Marcar habitación como LIMPIEZA o DISPONIBLE (negocio: limpieza)
+        reserva.getHabitacion().setEstado(com.proyecto.sistema_hotel.enums.EstadoHabitacion.DISPONIBLE);
+        return mapper.toResponse(reservaRepository.save(reserva));
+    }
+
+    // RF47
+    public List<ReservaResponse> listarReservasHoy() {
+        return reservaRepository.findByFechaInicio(LocalDate.now())
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    // RF50, RF51
+    public List<ReservaResponse> buscarReservas(String cliente, LocalDate inicio, LocalDate fin, String estado) {
+        EstadoReserva estadoEnum = (estado != null && !estado.isEmpty()) ? EstadoReserva.valueOf(estado.toUpperCase())
+                : null;
+        return reservaRepository.buscarConFiltros(cliente, inicio, fin, estadoEnum)
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    // RF17 (Modificado para recepcionista)
+    public ReservaResponse cancelarReserva(Long id) {
 
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        ClienteEntity cliente = clienteRepository.findByCorreo(email)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        boolean esRecepcionista = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_RECEPCIONISTA"));
 
-        List<ReservaEntity> reservas = reservaRepository.findByClienteIdCliente(cliente.getIdCliente());
+        ReservaEntity reserva = obtenerReserva(id);
 
-        return reservas.stream()
-                .map(mapper::toResponse)
-                .toList();
+        if (!esRecepcionista && !reserva.getCliente().getCorreo().equals(email)) {
+            throw new RuntimeException("No autorizado");
+        }
+
+        if (!esRecepcionista && reserva.getEstado().equals(EstadoReserva.CONFIRMADA)) {
+            throw new RuntimeException("No se puede cancelar una reserva confirmada");
+        }
+
+        reserva.setEstado(EstadoReserva.CANCELADA);
+
+        return mapper.toResponse(reservaRepository.save(reserva));
     }
 
     // ===============================

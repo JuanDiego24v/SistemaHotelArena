@@ -106,4 +106,23 @@ public class ClienteService {
 
         return mapper.toResponse(repository.save(cliente));
     }
+
+    // RF52
+    public List<ClienteResponse> buscar(String query) {
+        return repository.buscarClientes(query)
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    // RF53
+    public List<ReservaResponse> obtenerHistorialReservas(Long idCliente) {
+        ClienteEntity cliente = repository.findById(idCliente)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+
+        return cliente.getReservas()
+                .stream()
+                .map(reservaMapper::toResponse)
+                .toList();
+    }
 }

@@ -71,4 +71,22 @@ public interface ReservaRepository extends JpaRepository<ReservaEntity, Long> {
                 ORDER BY r.fechaInicio DESC
             """)
     List<ReservaEntity> obtenerHistorialPorHabitacion(Long idHabitacion);
+
+    // RF47
+    List<ReservaEntity> findByFechaInicio(LocalDate fechaInicio);
+
+    // RF50, RF51
+    @Query("""
+                SELECT r FROM ReservaEntity r
+                WHERE (:cliente IS NULL OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%', :cliente, '%')) 
+                    OR LOWER(r.cliente.apellido) LIKE LOWER(CONCAT('%', :cliente, '%')))
+                AND (:inicio IS NULL OR r.fechaInicio >= :inicio)
+                AND (:fin IS NULL OR r.fechaFin <= :fin)
+                AND (:estado IS NULL OR r.estado = :estado)
+            """)
+    List<ReservaEntity> buscarConFiltros(
+            @Param("cliente") String cliente,
+            @Param("inicio") LocalDate inicio,
+            @Param("fin") LocalDate fin,
+            @Param("estado") com.proyecto.sistema_hotel.enums.EstadoReserva estado);
 }

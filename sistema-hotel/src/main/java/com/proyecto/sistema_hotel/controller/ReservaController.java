@@ -63,4 +63,33 @@ public class ReservaController {
     public ResponseEntity<List<ReservaResponse>> misReservas() {
         return ResponseEntity.ok(service.obtenerReservasDelCliente());
     }
+
+    // OPERACIONES RECEPCIONISTA
+    @PostMapping("/{id}/checkin")
+    public ResponseEntity<ReservaResponse> checkIn(@PathVariable Long id) {
+        return ResponseEntity.ok(service.registrarCheckIn(id));
+    }
+
+    @PostMapping("/{id}/checkout")
+    public ResponseEntity<ReservaResponse> checkOut(@PathVariable Long id) {
+        return ResponseEntity.ok(service.registrarCheckOut(id));
+    }
+
+    @GetMapping("/hoy")
+    public ResponseEntity<List<ReservaResponse>> listarHoy() {
+        return ResponseEntity.ok(service.listarReservasHoy());
+    }
+
+    @GetMapping("/busqueda")
+    public ResponseEntity<List<ReservaResponse>> buscar(
+            @RequestParam(required = false) String cliente,
+            @RequestParam(required = false) String inicio,
+            @RequestParam(required = false) String fin,
+            @RequestParam(required = false) String estado) {
+
+        java.time.LocalDate fInicio = (inicio != null) ? java.time.LocalDate.parse(inicio) : null;
+        java.time.LocalDate fFin = (fin != null) ? java.time.LocalDate.parse(fin) : null;
+
+        return ResponseEntity.ok(service.buscarReservas(cliente, fInicio, fFin, estado));
+    }
 }

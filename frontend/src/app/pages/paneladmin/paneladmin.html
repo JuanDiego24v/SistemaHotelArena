@@ -1,0 +1,53 @@
+<div class="admin-container">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="hotel-logo">
+        <span class="logo-text">Arena</span>
+        <span class="logo-subtext">System Admin</span>
+      </div>
+      <div class="admin-profile">
+        <div class="avatar">{{ authService.userName()?.charAt(0) }}</div>
+        <div class="details">
+          <span class="name">{{ authService.userName() }}</span>
+          <span class="role">Administrador</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="admin-nav">
+      <a routerLink="/paneladmin/reportes" routerLinkActive="active" class="nav-item">
+        <i class="icon-chart"></i> <span>Dashboard & Reportes</span>
+      </a>
+      <div class="nav-group">Sistema</div>
+      <a routerLink="/paneladmin/usuarios" routerLinkActive="active" class="nav-item">
+        <i class="icon-users"></i> <span>Usuarios</span>
+      </a>
+      <div class="nav-group">Infraestructura</div>
+      <a routerLink="/paneladmin/habitaciones" routerLinkActive="active" class="nav-item">
+        <i class="icon-bed"></i> <span>Habitaciones</span>
+      </a>
+      <a routerLink="/paneladmin/tipos" routerLinkActive="active" class="nav-item">
+        <i class="icon-settings"></i> <span>Tipos de Habitación</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button (click)="logout()" class="logout-btn">
+        <i class="icon-logout"></i> Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <main class="admin-content">
+    <header class="content-header">
+      <div class="breadcrumb">Panel de Administración / <span>{{ router.url.split('/').pop() }}</span></div>
+      <div class="header-actions">
+        <button class="btn-icon" title="Notificaciones"><i class="icon-bell"></i></button>
+      </div>
+    </header>
+
+    <div class="router-outlet-wrapper">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

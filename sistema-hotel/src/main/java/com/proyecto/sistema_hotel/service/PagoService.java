@@ -110,6 +110,13 @@ public class PagoService {
                 .toList();
     }
 
+    // RF49
+    public PagoResponse obtenerPagoPorReserva(Long idReserva) {
+        return pagoRepository.findByReservaIdReserva(idReserva)
+                .map(mapper::toResponse)
+                .orElseThrow(() -> new RuntimeException("No hay registro de pago para esta reserva"));
+    }
+
     // =========================
     // MÉTODOS PRIVADOS
     // =========================

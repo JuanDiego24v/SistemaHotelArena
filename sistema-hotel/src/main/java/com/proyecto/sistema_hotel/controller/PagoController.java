@@ -83,4 +83,9 @@ public class PagoController {
     public ResponseEntity<List<PagoResponse>> misPagos() {
         return ResponseEntity.ok(service.obtenerPagosDelCliente());
     }
+
+    @GetMapping("/reserva/{idReserva}")
+    public ResponseEntity<PagoResponse> obtenerPorReserva(@PathVariable Long idReserva) {
+        return ResponseEntity.ok(service.obtenerPagoPorReserva(idReserva));
+    }
 }

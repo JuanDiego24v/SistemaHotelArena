@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.proyecto.sistema_hotel.dto.Cliente.CrearClienteRequest;
+import com.proyecto.sistema_hotel.dto.Reserva.ReservaResponse;
 import com.proyecto.sistema_hotel.dto.Cliente.ClienteResponse;
 import com.proyecto.sistema_hotel.service.ClienteService;
 
@@ -74,5 +76,16 @@ public class ClienteController {
             @RequestBody CrearClienteRequest request) {
 
         return ResponseEntity.ok(service.actualizarClienteAutenticado(request));
+    }
+
+    @GetMapping("/busqueda")
+    public ResponseEntity<List<ClienteResponse>> buscar(
+            @RequestParam(required = false) String query) {
+        return ResponseEntity.ok(service.buscar(query));
+    }
+
+    @GetMapping("/{id}/reservas")
+    public ResponseEntity<List<ReservaResponse>> obtenerHistorial(@PathVariable Long id) {
+        return ResponseEntity.ok(service.obtenerHistorialReservas(id));
     }
 }

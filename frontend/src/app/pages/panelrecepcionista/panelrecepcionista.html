@@ -1,0 +1,52 @@
+<div class="panel-container">
+  <aside class="panel-sidebar">
+    <div class="sidebar-header">
+      <div class="hotel-logo">
+        <span class="logo-text">Arena</span>
+        <span class="logo-subtext">Admin</span>
+      </div>
+      <div class="user-info">
+        <div class="admin-avatar">
+          <span>{{ authService.userName()?.charAt(0) }}</span>
+        </div>
+        <div class="user-details">
+          <span class="user-name">{{ authService.userName() }}</span>
+          <span class="user-role">Recepcionista</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/panelrecepcionista/dashboard" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-dashboard"></i> <span>Dashboard</span>
+      </a>
+      <a routerLink="/panelrecepcionista/reservas" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-calendar"></i> <span>Reservas</span>
+      </a>
+      <a routerLink="/panelrecepcionista/clientes" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-users"></i> <span>Clientes</span>
+      </a>
+      <a routerLink="/panelrecepcionista/habitaciones" routerLinkActive="active" class="sidebar-link">
+        <i class="icon-bed"></i> <span>Habitaciones</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a (click)="logout()" class="logout-btn">
+        <i class="icon-logout"></i> Cerrar Sesión
+      </a>
+    </div>
+  </aside>
+
+  <main class="panel-content">
+    <div class="content-header">
+      <h2 class="page-title">Gestión de Recepción</h2>
+      <div class="header-actions">
+        <span class="current-date">{{ '2026-05-16' | date:'fullDate' }}</span>
+      </div>
+    </div>
+    <div class="router-wrapper">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>
