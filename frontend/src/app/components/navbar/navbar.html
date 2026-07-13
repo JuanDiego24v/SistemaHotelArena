@@ -6,6 +6,8 @@
   <ul class="nav-links">
       <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Inicio</a></li>
       <li><a routerLink="/rooms" routerLinkActive="active">Habitaciones</a></li>
+      <li><a routerLink="/servicios" routerLinkActive="active">Servicios</a></li>
+<li><a routerLink="/tour-virtual" routerLinkActive="active">Tour Virtual</a></li>
       @if (!authService.isAuthenticated()) {
         <li id="nav-auth-item"><a routerLink="/login" class="nav-cta" routerLinkActive="active">Acceder</a></li>
       } @else {
@@ -20,7 +22,7 @@
               <div class="user-dropdown">
                 <a routerLink="/panelusuario/perfil" (click)="toggleDropdown()">Perfil</a>
                 <a routerLink="/panelusuario/reservas" (click)="toggleDropdown()">Mis reservas</a>
-                <a routerLink="/panelusuario/pagos" (click)="toggleDropdown()">Historial de pagos</a>
+                <a routerLink="/panelusuario/pagos" (click)="toggleDropdown()">Mis pagos</a>
                 <a routerLink="/panelusuario/servicios" (click)="toggleDropdown()">Mis servicios</a>
                 @if (authService.userRole() === 'RECEPCIONISTA' || authService.userRole() === 'ADMIN') {
                   <div class="dropdown-divider"></div>

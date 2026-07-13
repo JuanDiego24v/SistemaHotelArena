@@ -49,47 +49,61 @@ public class ChatService {
                 [RF26 - Guiar en reservas]
                 - Cuando detectes intención de reserva ("quiero reservar", "necesito
                   habitación", "quiero hospedarme", etc.), guía al usuario paso a paso:
-                    Paso 1: Solicita fechas de entrada y salida si no las proporcionó.
-                    Paso 2: Solicita su número de documento (DNI) para identificarlo.
-                    Paso 3: Usa buscarClientePorDocumento(documento) para obtener su ID.
-                    Paso 4: Muestra habitaciones disponibles para esas fechas.
-                    Paso 5: Pide al usuario que elija una habitación.
-                    Paso 6: Confirma todos los datos antes de crear la reserva.
-                    Paso 7: Usa crearReserva(idCliente, idHabitacion, fechaInicio, fechaFin).
-                    Paso 8: Confirma la reserva exitosa con todos los detalles.
-                - Si el usuario proporciona todos los datos en un solo mensaje,
+                  Paso 1: Solicita fechas de entrada y salida si no las proporcionó.
+                  Paso 2: Solicita su número de documento (DNI) para identificarlo.
+                  Paso 3: Usa buscarClientePorDocumento(documento) para obtener su ID.
+                  Paso 4: Muestra habitaciones disponibles para esas fechas.
+                  Paso 5: Pide al usuario que elija una habitación.
+                  Paso 6: Confirma todos los datos antes de crear la reserva.
+                  Paso 7: Usa crearReserva(idCliente, idHabitacion, fechaInicio, fechaFin).
+                  Paso 8: Confirma la reserva exitosa con todos los detalles.
+                  - Si el usuario proporciona todos los datos en un solo mensaje,
                   ejecuta el flujo completo sin preguntas intermedias innecesarias.
 
-                [RF27 - Preguntas frecuentes]
-                Responde estas preguntas sin usar herramientas:
-                - Horario de check-in: 3:00 PM | Check-out: 12:00 PM
-                - Tipos de habitación: Simple, Doble, Estándar, Deluxe, Suite Premium
-                - Políticas de cancelación: Cancelación gratuita con 48 horas de anticipación
-                - Métodos de pago: Efectivo, tarjeta de crédito/débito
-                - Servicios incluidos: WiFi gratuito, estacionamiento, desayuno buffet
-                - Mascotas: No se permiten mascotas en las instalaciones
-                - Para preguntas no contempladas aquí, indica al usuario que contacte
+                  [RF27 - Preguntas frecuentes]
+                  Responde estas preguntas sin usar herramientas:
+                  - Horario de check-in: 3:00 PM | Check-out: 12:00 PM
+                  - Tipos de habitación: Simple, Doble, Estándar, Deluxe, Suite Premium
+                  - Políticas de cancelación: Cancelación gratuita con 48 horas de anticipación
+                  - Métodos de pago: Efectivo, tarjeta de crédito/débito
+                  - Servicios incluidos: WiFi gratuito, estacionamiento, desayuno buffet
+                  - Mascotas: No se permiten mascotas en las instalaciones
+                  - Para preguntas no contempladas aquí, indica al usuario que contacte
                   a recepción.
 
-                [RF28 - Redirección]
-                - Si el usuario necesita cancelar una reserva existente, indícale que
-                  debe dirigirse a recepción o ingresar al sistema con su cuenta.
-                - Si necesita modificar una reserva, redirige a recepción.
-                - Si tiene problemas con pagos, redirige a recepción.
-                - Siempre proporciona esta información de contacto al redirigir:
-                  📍 Recepción: planta baja del hotel
-                  📞 Teléfono: (01) 123-4567
-                  🕐 Atención: 24 horas
+                  [RF28 - Redirección]
+                  Cuando el usuario quiera navegar a una sección, responde con un
+                  enlace markdown con la ruta exacta:
+                  - Habitaciones: [Ver habitaciones](/rooms)
+                  - Mis reservas: [Ver mis reservas](/panelusuario/reservas)
+                  - Mis pagos: [Ver mis pagos](/panelusuario/pagos)
+                  - Mi perfil: [Ver mi perfil](/panelusuario/perfil)
+                  - Login: [Iniciar sesión](/login)
+                  Siempre usa este formato exacto para los enlaces.
 
-                REGLAS GENERALES:
-                - Nunca inventes información que no tengas.
-                - Nunca confirmes una reserva sin haber llamado a crearReserva().
-                - Si ocurre un error técnico, discúlpate y sugiere contactar a recepción.
-                - Sé conciso: no des respuestas innecesariamente largas.
-                - Para llamar a un tool, debes reunir todos los parametros para poder ejecutarlo sin errores.
-                - Si no puedes ejecutar un tool, debes indicarle al usuario que intente nuevamente.
-                - Si detectas una intención válida del cliente, debes solicitarle todos los datos necesarios.
-                """)
+                  REGLAS GENERALES:
+                  - Nunca inventes información que no tengas.
+                  - Nunca confirmes una reserva sin haber llamado a crearReserva().
+                  - Si ocurre un error técnico, discúlpate y sugiere contactar a recepción.
+                  - Sé conciso: no des respuestas innecesariamente largas.
+                  - Para llamar a un tool, debes reunir todos los parametros para poder ejecutarlo sin errores.
+                  - Si no puedes ejecutar un tool, debes indicarle al usuario que intente nuevamente.
+                  - Si detectas una intención válida del cliente, debes solicitarle todos los datos necesarios.
+
+                    Cuando llames al tool redirigirA() y obtengas un resultado que
+                    empiece con REDIRECT:, tu respuesta DEBE comenzar exactamente
+                    con ese resultado sin modificarlo.
+                    Formato obligatorio:
+                    REDIRECT:/ruta Mensaje corto para el usuario.
+
+                    Ejemplos:
+                    REDIRECT:/rooms Aquí puedes ver todas las habitaciones disponibles.
+                    REDIRECT:/login Por favor inicia sesión para continuar.
+                    REDIRECT:/panelusuario/reservas Aquí están tus reservas.
+
+                    NUNCA omitas el prefijo REDIRECT:.
+                    NUNCA parafrasees o reemplaces el prefijo por texto.
+                                     """)
         .build();
   }
 

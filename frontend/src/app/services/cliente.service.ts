@@ -23,4 +23,8 @@ export class ClienteService {
   obtenerMiPerfil(): Observable<ClienteResponse> {
     return this.http.get<ClienteResponse>(`${this.apiUrl}/me`);
   }
+
+  actualizarMiPerfil(data: Partial<ClienteResponse>): Observable<ClienteResponse> {
+    return this.http.put<ClienteResponse>(`${this.apiUrl}/me`, data);
+  }
 }

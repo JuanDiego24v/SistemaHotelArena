@@ -18,6 +18,9 @@ import com.proyecto.sistema_hotel.mapper.PagoMapper;
 import com.proyecto.sistema_hotel.repository.ClienteRepository;
 import com.proyecto.sistema_hotel.repository.PagoRepository;
 import com.proyecto.sistema_hotel.repository.ReservaRepository;
+import com.proyecto.sistema_hotel.servicios_hotel.entity.SolicitudServicioEntity;
+import com.proyecto.sistema_hotel.servicios_hotel.enums.EstadoSolicitudServicio;
+import com.proyecto.sistema_hotel.servicios_hotel.repository.SolicitudServicioRepository;
 
 import java.time.LocalDateTime;
 
@@ -28,16 +31,22 @@ public class PagoService {
     private final PagoRepository pagoRepository;
     private final ReservaRepository reservaRepository;
     private final ClienteRepository clienteRepository;
+    private final ClienteService clienteService;
     private final PagoMapper mapper;
+    private final SolicitudServicioRepository solicitudRepository;
 
     public PagoService(PagoRepository pagoRepository,
             ReservaRepository reservaRepository,
             ClienteRepository clienteRepository,
-            PagoMapper mapper) {
+            ClienteService clienteService,
+            PagoMapper mapper,
+            SolicitudServicioRepository solicitudRepository) {
         this.pagoRepository = pagoRepository;
         this.reservaRepository = reservaRepository;
         this.clienteRepository = clienteRepository;
+        this.clienteService = clienteService;
         this.mapper = mapper;
+        this.solicitudRepository = solicitudRepository;
     }
 
     // RF32 - Registrar pago
@@ -100,14 +109,55 @@ public class PagoService {
                 .getAuthentication()
                 .getName();
 
-        ClienteEntity cliente = clienteRepository.findByCorreo(email)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        ClienteEntity cliente = clienteService.obtenerOCrearCliente(email);
+        Long idCliente = cliente.getIdCliente();
 
-        List<PagoEntity> pagos = pagoRepository.findByReservaClienteIdCliente(cliente.getIdCliente());
+        List<PagoEntity> pagosReserva = pagoRepository.findByReservaClienteIdCliente(idCliente);
+        List<PagoEntity> pagosSolicitud = pagoRepository.findBySolicitudReservaClienteIdCliente(idCliente);
 
-        return pagos.stream()
-                .map(mapper::toResponse)
-                .toList();
+        List<PagoResponse> todos = new java.util.ArrayList<>();
+        pagosReserva.stream().map(mapper::toResponse).forEach(todos::add);
+        pagosSolicitud.stream().map(mapper::toResponse).forEach(todos::add);
+
+        return todos;
+    }
+
+    public SolicitudServicioEntity obtenerSolicitudParaPago(Long solicitudId) {
+        SolicitudServicioEntity solicitud = solicitudRepository.findById(solicitudId)
+                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
+
+        if (solicitud.getEstado() != EstadoSolicitudServicio.ACEPTADA
+                && solicitud.getEstado() != EstadoSolicitudServicio.PENDIENTE) {
+            throw new RuntimeException("La solicitud no está en un estado pagable");
+        }
+
+        if (solicitud.getCostoTotal() == null || solicitud.getCostoTotal().compareTo(java.math.BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("Esta solicitud no tiene costo asociado");
+        }
+
+        return solicitud;
+    }
+
+    public PagoResponse registrarPagoSolicitudDesdeStripe(Long solicitudId, EstadoPago estadoPago) {
+        SolicitudServicioEntity solicitud = solicitudRepository.findById(solicitudId)
+                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
+
+        PagoEntity pago = pagoRepository.findBySolicitudIdSolicitud(solicitudId)
+                .orElse(new PagoEntity());
+
+        pago.setSolicitud(solicitud);
+        pago.setReserva(null);
+        pago.setMonto(solicitud.getCostoTotal());
+        pago.setFechaPago(java.time.LocalDateTime.now());
+        pago.setEstadoPago(estadoPago);
+        pago.setMetodoPago("STRIPE");
+
+        if (estadoPago == EstadoPago.PAGADO) {
+            solicitud.setEstado(EstadoSolicitudServicio.CONFIRMADA);
+            solicitudRepository.save(solicitud);
+        }
+
+        return mapper.toResponse(pagoRepository.save(pago));
     }
 
     // RF49

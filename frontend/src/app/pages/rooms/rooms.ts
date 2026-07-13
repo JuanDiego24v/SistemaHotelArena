@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RoomService } from '../../services/room';
 import { AuthService } from '../../services/auth';
+import { ClienteService } from '../../services/cliente.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -14,6 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 export class RoomsComponent implements OnInit {
   private roomService = inject(RoomService);
   private authService = inject(AuthService);
+  private clienteService = inject(ClienteService);
   private route = inject(ActivatedRoute);
 
   allRooms = signal<any[]>([]);
@@ -29,6 +31,7 @@ export class RoomsComponent implements OnInit {
 
   reservaForm = {
     nombre: '',
+    apellido: '',
     dni: '',
     telefono: '',
     email: '',
@@ -100,8 +103,13 @@ export class RoomsComponent implements OnInit {
     this.isModalOpen.set(true);
 
     if (this.authService.isAuthenticated()) {
-      // In a real app we'd get the user info from AuthService
-      // this.reservaForm.email = this.authService.getUserEmail();
+      this.clienteService.obtenerMiPerfil().subscribe(cliente => {
+        this.reservaForm.nombre = cliente.nombre ?? '';
+        this.reservaForm.apellido = cliente.apellido ?? '';
+        this.reservaForm.email = cliente.correo ?? '';
+        this.reservaForm.telefono = cliente.telefono ?? '';
+        this.reservaForm.dni = cliente.documento ?? '';
+      });
     }
 
     if (!this.reservaForm.checkin) {
@@ -120,7 +128,7 @@ export class RoomsComponent implements OnInit {
   }
 
   confirmReservation() {
-    if (!this.reservaForm.dni || !this.reservaForm.nombre || !this.reservaForm.email || !this.reservaForm.checkin || !this.reservaForm.checkout) {
+    if (!this.reservaForm.dni || !this.reservaForm.nombre || !this.reservaForm.apellido || !this.reservaForm.email || !this.reservaForm.checkin || !this.reservaForm.checkout) {
       alert('Por favor complete todos los campos obligatorios.');
       return;
     }
@@ -130,6 +138,7 @@ export class RoomsComponent implements OnInit {
     const reservaData = {
       dni: this.reservaForm.dni,
       nombre: this.reservaForm.nombre,
+      apellido: this.reservaForm.apellido,
       email: this.reservaForm.email,
       telefono: this.reservaForm.telefono,
       idHabitacion: this.selectedRoom()?.id,

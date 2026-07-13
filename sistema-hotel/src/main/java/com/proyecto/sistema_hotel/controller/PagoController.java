@@ -13,6 +13,7 @@ import com.proyecto.sistema_hotel.dto.Pagos.RegistrarPagoRequest;
 import com.proyecto.sistema_hotel.entity.ReservaEntity;
 import com.proyecto.sistema_hotel.enums.EstadoPago;
 import com.proyecto.sistema_hotel.service.PagoService;
+import com.proyecto.sistema_hotel.servicios_hotel.entity.SolicitudServicioEntity;
 import com.stripe.model.PaymentIntent;
 
 @RestController
@@ -87,5 +88,27 @@ public class PagoController {
     @GetMapping("/reserva/{idReserva}")
     public ResponseEntity<PagoResponse> obtenerPorReserva(@PathVariable Long idReserva) {
         return ResponseEntity.ok(service.obtenerPagoPorReserva(idReserva));
+    }
+
+    @PostMapping("/crear-intento-solicitud")
+    public ResponseEntity<Map<String, String>> crearIntentoSolicitud(@RequestParam Long solicitudId) {
+        try {
+            SolicitudServicioEntity solicitud = service.obtenerSolicitudParaPago(solicitudId);
+            PaymentIntent intent = stripeService.crearPaymentIntent(solicitud.getCostoTotal(), "usd");
+            return ResponseEntity.ok(Map.of(
+                    "clientSecret", intent.getClientSecret(),
+                    "paymentIntentId", intent.getId()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/confirmar-solicitud")
+    public ResponseEntity<PagoResponse> confirmarPagoSolicitud(
+            @RequestParam String paymentIntentId,
+            @RequestParam Long solicitudId) throws Exception {
+        stripeService.confirmar(paymentIntentId);
+        PagoResponse response = service.registrarPagoSolicitudDesdeStripe(solicitudId, EstadoPago.PAGADO);
+        return ResponseEntity.ok(response);
     }
 }

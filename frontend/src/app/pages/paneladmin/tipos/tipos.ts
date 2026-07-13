@@ -22,7 +22,7 @@ import { AdminService, TipoHabitacionResponse } from '../../../services/admin.se
         <p class="desc">{{ t.descripcion }}</p>
         <div class="card-footer">
           <button class="btn-icon" (click)="editar(t)"><i class="icon-edit"></i></button>
-          <button class="btn-icon delete" (click)="eliminar(t.idTipo)"><i class="icon-trash"></i></button>
+          <button class="btn-icon delete" (click)="eliminar(t.id)"><i class="icon-trash"></i></button>
         </div>
       </div>
     </div>
@@ -84,7 +84,7 @@ export class AdminTiposComponent implements OnInit {
   tipos: TipoHabitacionResponse[] = [];
   mostrarModal = false;
   editando = false;
-  form = { idTipo: 0, nombre: '', capacidad: 1, descripcion: '' };
+  form = { id: 0, nombre: '', capacidad: 1, descripcion: '' };
 
   constructor(private service: AdminService) {}
 
@@ -94,7 +94,7 @@ export class AdminTiposComponent implements OnInit {
 
   abrirModal() {
     this.editando = false;
-    this.form = { idTipo: 0, nombre: '', capacidad: 1, descripcion: '' };
+    this.form = { id: 0, nombre: '', capacidad: 1, descripcion: '' };
     this.mostrarModal = true;
   }
 
@@ -115,7 +115,7 @@ export class AdminTiposComponent implements OnInit {
 
   guardar() {
     if (this.editando) {
-      this.service.actualizarTipo(this.form.idTipo, this.form).subscribe(() => {
+      this.service.actualizarTipo(this.form.id, this.form).subscribe(() => {
         this.mostrarModal = false;
         this.cargar();
       });

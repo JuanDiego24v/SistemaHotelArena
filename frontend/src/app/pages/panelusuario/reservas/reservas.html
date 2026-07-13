@@ -32,6 +32,7 @@
             <th>Check-Out</th>
             <th>Costo Total</th>
             <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -45,6 +46,14 @@
               <span class="status-badge" [ngClass]="'status-' + res.estado.toLowerCase()">
                 {{ res.estado }}
               </span>
+            </td>
+            <td>
+              <button
+                *ngIf="puedeCanc(res.estado)"
+                class="btn-cancel"
+                (click)="cancelar(res.idReserva)">
+                Cancelar
+              </button>
             </td>
           </tr>
         </tbody>

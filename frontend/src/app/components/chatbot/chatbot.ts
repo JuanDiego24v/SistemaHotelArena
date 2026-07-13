@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatbotService } from '../../services/chatbot';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Router } from '@angular/router'; // ← Agrega este import
 
 declare const marked: any;
 
@@ -21,13 +22,13 @@ interface ChatMessage {
 export class ChatbotComponent {
   private chatbotService = inject(ChatbotService);
   private sanitizer = inject(DomSanitizer);
-
+  private router = inject(Router);
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
   isOpen = signal<boolean>(false);
   isTyping = signal<boolean>(false);
   currentInput = '';
-  
+
   messages = signal<ChatMessage[]>([
     {
       sender: 'bot',
@@ -57,6 +58,32 @@ export class ChatbotComponent {
 
     this.chatbotService.ask(text).subscribe({
       next: (response) => {
+        this.isTyping.set(false);
+
+        // Detecta REDIRECT: en la respuesta
+        if (response.includes('REDIRECT:')) {
+          const match = response.match(/REDIRECT:(\S+)/);
+          if (match) {
+            const ruta = match[1];
+            const texto = response.replace(/REDIRECT:\S+/, '').trim();
+
+            const htmlTexto = typeof marked !== 'undefined'
+              ? marked.parse(texto || 'Te estoy redirigiendo...')
+              : (texto || 'Te estoy redirigiendo...');
+
+            this.messages.update(msgs => [...msgs, {
+              sender: 'bot',
+              text: texto,
+              html: this.sanitizer.bypassSecurityTrustHtml(htmlTexto)
+            }]);
+            this.scrollToBottom();
+
+            setTimeout(() => this.router.navigateByUrl(ruta), 1500);
+            return;
+          }
+        }
+
+        // Respuesta normal — renderiza markdown
         let htmlStr = response;
         try {
           if (typeof marked !== 'undefined') {
@@ -71,8 +98,19 @@ export class ChatbotComponent {
           text: response,
           html: this.sanitizer.bypassSecurityTrustHtml(htmlStr)
         }]);
-        this.isTyping.set(false);
         this.scrollToBottom();
+
+        // Intercepta clics en enlaces para usar el Router de Angular
+        setTimeout(() => {
+          const links = this.messagesContainer.nativeElement.querySelectorAll('a');
+          links.forEach((link: HTMLAnchorElement) => {
+            link.addEventListener('click', (e) => {
+              e.preventDefault();
+              const href = link.getAttribute('href');
+              if (href) this.router.navigateByUrl(href);
+            });
+          });
+        }, 100);
       },
       error: (err) => {
         console.error('Chatbot error:', err);

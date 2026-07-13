@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home';
 import { RoomsComponent } from './pages/rooms/rooms';
+import { Servicios } from './pages/servicios/servicios';
 import { LoginComponent } from './pages/login/login';
 import { PanelUsuarioComponent } from './pages/panelusuario/panelusuario';
 import { PerfilComponent } from './pages/panelusuario/perfil/perfil';
 import { MisReservasComponent } from './pages/panelusuario/reservas/reservas';
 import { HistorialPagosComponent } from './pages/panelusuario/pagos/pagos';
 import { MisServiciosComponent } from './pages/panelusuario/servicios/servicios';
+import { InicioUsuarioComponent } from './pages/panelusuario/inicio/inicio';
 
 import { PanelRecepcionistaComponent } from './pages/panelrecepcionista/panelrecepcionista';
 import { RecepcionistaDashboardComponent } from './pages/panelrecepcionista/dashboard/dashboard';
@@ -20,15 +22,20 @@ import { AdminHabitacionesComponent } from './pages/paneladmin/habitaciones/habi
 import { AdminTiposComponent } from './pages/paneladmin/tipos/tipos';
 import { AdminReportesComponent } from './pages/paneladmin/reportes/reportes';
 
+import { userGuard, receptionistGuard, adminGuard } from './services/role.guard';
+
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'rooms', component: RoomsComponent },
+  { path: 'servicios', component: Servicios },
   { path: 'login', component: LoginComponent },
-  { 
-    path: 'panelusuario', 
+  {
+    path: 'panelusuario',
     component: PanelUsuarioComponent,
+    canActivate: [userGuard],
     children: [
-      { path: '', redirectTo: 'perfil', pathMatch: 'full' },
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      { path: 'inicio', component: InicioUsuarioComponent },
       { path: 'perfil', component: PerfilComponent },
       { path: 'reservas', component: MisReservasComponent },
       { path: 'pagos', component: HistorialPagosComponent },
@@ -38,6 +45,7 @@ export const routes: Routes = [
   {
     path: 'panelrecepcionista',
     component: PanelRecepcionistaComponent,
+    canActivate: [receptionistGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: RecepcionistaDashboardComponent },
@@ -49,6 +57,7 @@ export const routes: Routes = [
   {
     path: 'paneladmin',
     component: PanelAdminComponent,
+    canActivate: [adminGuard],
     children: [
       { path: '', redirectTo: 'reportes', pathMatch: 'full' },
       { path: 'reportes', component: AdminReportesComponent },
@@ -56,6 +65,13 @@ export const routes: Routes = [
       { path: 'habitaciones', component: AdminHabitacionesComponent },
       { path: 'tipos', component: AdminTiposComponent }
     ]
+  },
+  {
+    path: 'tour-virtual',
+
+    loadChildren: () =>
+      import('./virtual-tour/virtual-tour.routes')
+        .then(m => m.VIRTUAL_TOUR_ROUTES)
   },
   { path: '**', redirectTo: '' }
 ];

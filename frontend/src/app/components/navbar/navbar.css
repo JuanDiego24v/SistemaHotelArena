@@ -7,7 +7,10 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 60px;
+  padding: 16px 60px;
+  background: rgba(26, 18, 9, 0.97);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
   transition: all 0.4s ease;
 }
 

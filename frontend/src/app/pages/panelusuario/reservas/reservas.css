@@ -178,3 +178,20 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #e74c3c;
+  color: #e74c3c;
+  padding: 0.35rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #e74c3c;
+  color: white;
+}

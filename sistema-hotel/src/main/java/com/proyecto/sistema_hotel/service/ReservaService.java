@@ -19,6 +19,8 @@ import com.proyecto.sistema_hotel.entity.HabitacionEntity;
 import com.proyecto.sistema_hotel.entity.ReservaEntity;
 import com.proyecto.sistema_hotel.enums.EstadoReserva;
 import com.proyecto.sistema_hotel.mapper.ReservaMapper;
+import com.proyecto.sistema_hotel.dto.CheckInOut.CheckInRequest;
+import com.proyecto.sistema_hotel.dto.CheckInOut.CheckOutRequest;
 
 @Service
 @Transactional
@@ -27,16 +29,22 @@ public class ReservaService {
     private final ReservaRepository reservaRepository;
     private final ClienteRepository clienteRepository;
     private final HabitacionRepository habitacionRepository;
+    private final ClienteService clienteService;
     private final ReservaMapper mapper;
+    private final CheckInOutService checkInOutService;
 
     public ReservaService(ReservaRepository reservaRepository,
             ClienteRepository clienteRepository,
             HabitacionRepository habitacionRepository,
-            ReservaMapper mapper) {
+            ClienteService clienteService,
+            ReservaMapper mapper,
+            CheckInOutService checkInOutService) {
         this.reservaRepository = reservaRepository;
         this.clienteRepository = clienteRepository;
         this.habitacionRepository = habitacionRepository;
+        this.clienteService = clienteService;
         this.mapper = mapper;
+        this.checkInOutService = checkInOutService;
     }
 
     // CREAR RESERVA
@@ -48,27 +56,25 @@ public class ReservaService {
         if (request.getIdCliente() != null) {
             cliente = obtenerCliente(request.getIdCliente());
         } else if (request.getDni() != null) {
-            // Intentar buscar por DNI o crear uno nuevo
-            cliente = clienteRepository.findByDocumento(request.getDni())
-                    .orElseGet(() -> {
-                        ClienteEntity nuevo = new ClienteEntity();
-                        nuevo.setDocumento(request.getDni());
-
-                        // Dividir el nombre completo en nombre y apellido
-                        String nombreCompleto = request.getNombre();
-                        if (nombreCompleto != null && nombreCompleto.contains(" ")) {
-                            int lastSpace = nombreCompleto.lastIndexOf(" ");
-                            nuevo.setNombre(nombreCompleto.substring(0, lastSpace));
-                            nuevo.setApellido(nombreCompleto.substring(lastSpace + 1));
-                        } else {
-                            nuevo.setNombre(nombreCompleto);
-                            nuevo.setApellido("."); // Valor por defecto si no hay espacio
-                        }
-
-                        nuevo.setCorreo(request.getEmail());
-                        nuevo.setTelefono(request.getTelefono());
-                        return clienteRepository.save(nuevo);
-                    });
+            // Intentar buscar por DNI
+            java.util.Optional<ClienteEntity> optCliente = clienteRepository.findByDocumento(request.getDni());
+            if (optCliente.isPresent()) {
+                cliente = optCliente.get();
+            } else {
+                // Si no se encuentra por DNI, buscar por correo para evitar el error Duplicate entry
+                optCliente = clienteRepository.findByCorreo(request.getEmail());
+                if (optCliente.isPresent()) {
+                    cliente = optCliente.get();
+                } else {
+                    ClienteEntity nuevo = new ClienteEntity();
+                    nuevo.setDocumento(request.getDni());
+                    nuevo.setNombre(request.getNombre());
+                    nuevo.setApellido(request.getApellido());
+                    nuevo.setCorreo(request.getEmail());
+                    nuevo.setTelefono(request.getTelefono());
+                    cliente = clienteRepository.save(nuevo);
+                }
+            }
         } else {
             throw new RuntimeException("Debe proporcionar un idCliente o los datos del cliente (DNI)");
         }
@@ -133,8 +139,7 @@ public class ReservaService {
                 .getAuthentication()
                 .getName();
 
-        ClienteEntity cliente = clienteRepository.findByCorreo(email)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        ClienteEntity cliente = clienteService.obtenerOCrearCliente(email);
 
         List<ReservaEntity> reservas = reservaRepository.findByClienteIdCliente(cliente.getIdCliente());
 
@@ -191,26 +196,17 @@ public class ReservaService {
 
     // RF45
     public ReservaResponse registrarCheckIn(Long id) {
-        ReservaEntity reserva = obtenerReserva(id);
-        if (reserva.getEstado() != EstadoReserva.CONFIRMADA && reserva.getEstado() != EstadoReserva.PENDIENTE) {
-            throw new RuntimeException("La reserva debe estar confirmada o pendiente para el check-in");
-        }
-        reserva.setEstado(EstadoReserva.HOSPEDADO);
-        // Podríamos marcar la habitación como OCUPADA aquí
-        reserva.getHabitacion().setEstado(com.proyecto.sistema_hotel.enums.EstadoHabitacion.OCUPADA);
-        return mapper.toResponse(reservaRepository.save(reserva));
+        checkInOutService.registrarCheckIn(new CheckInRequest(id, "Check-in realizado desde módulo de reservas"));
+        return mapper.toResponse(obtenerReserva(id));
     }
 
     // RF46
     public ReservaResponse registrarCheckOut(Long id) {
-        ReservaEntity reserva = obtenerReserva(id);
-        if (reserva.getEstado() != EstadoReserva.HOSPEDADO) {
-            throw new RuntimeException("Solo se puede hacer check-out de huéspedes hospedados");
-        }
-        reserva.setEstado(EstadoReserva.COMPLETADA);
-        // Marcar habitación como LIMPIEZA o DISPONIBLE (negocio: limpieza)
-        reserva.getHabitacion().setEstado(com.proyecto.sistema_hotel.enums.EstadoHabitacion.DISPONIBLE);
-        return mapper.toResponse(reservaRepository.save(reserva));
+        CheckOutRequest request = new CheckOutRequest();
+        request.setIdReserva(id);
+        request.setObservaciones("Check-out realizado desde módulo de reservas");
+        checkInOutService.registrarCheckOut(request);
+        return mapper.toResponse(obtenerReserva(id));
     }
 
     // RF47

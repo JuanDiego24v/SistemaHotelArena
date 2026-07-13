@@ -12,7 +12,7 @@ export interface UsuarioResponse {
 }
 
 export interface TipoHabitacionResponse {
-  idTipo: number;
+  id: number;
   nombre: string;
   descripcion: string;
   capacidad: number;
@@ -103,6 +103,6 @@ export class AdminService {
   }
 
   obtenerReservasPorFecha(): Observable<any[]> {
-    return this.http.get<any[]>(`${environment.apiBaseUrl}/reportes/reservas-fecha`);
+    return this.http.get<any[]>(`${environment.apiBaseUrl}/reportes/reservas-por-fecha`);
   }
 }

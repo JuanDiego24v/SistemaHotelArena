@@ -3,6 +3,7 @@
   min-height: 100vh;
   background: #f8f9fa;
   font-family: 'Inter', sans-serif;
+  padding-top: 80px;
 }
 
 /* Sidebar */
@@ -14,8 +15,9 @@
   flex-direction: column;
   box-shadow: 4px 0 10px rgba(0,0,0,0.1);
   position: fixed;
-  height: 100vh;
-  z-index: 100;
+  top: 80px;
+  height: calc(100vh - 80px);
+  z-index: 90;
 }
 
 .sidebar-header {

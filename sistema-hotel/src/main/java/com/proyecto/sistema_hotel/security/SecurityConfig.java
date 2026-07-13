@@ -60,28 +60,55 @@ public class SecurityConfig {
                                 "/css/**", "/js/**", "/images/**", "/favicon.ico")
                         .permitAll()
 
-                        // ENDPOINTS PÚBLICOS (Añadidos habitaciones y tipos)
+                        // ENDPOINTS PÚBLICOS
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/bot/**").permitAll()
                         .requestMatchers("/api/v1/chatbot/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/habitaciones/**").permitAll() // Público para ver catálogo
+                        .requestMatchers(HttpMethod.GET, "/habitaciones/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/habitaciones").permitAll()
                         .requestMatchers(HttpMethod.GET, "/tipos-habitacion/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/clientes").permitAll()
                         .requestMatchers(HttpMethod.GET, "/clientes/documento/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/reservas").authenticated()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // ROLES PRIVADOS
+                        // ROLES PRIVADOS - ADMIN / RECEPCIONISTA / CLIENTE
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/recepcion/**").hasAnyRole("ADMIN", "RECEPCIONISTA")
                         .requestMatchers("/reportes/**").hasRole("ADMIN")
+                        .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers("/recepcion/**").hasAnyRole("ADMIN", "RECEPCIONISTA")
 
-                        // Acciones de escritura (crear/editar) protegidas
+                        // Operaciones Operativas de Reservas (ADMIN/RECEPCIONISTA)
+                        .requestMatchers("/reservas/hoy").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers("/reservas/busqueda").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers("/reservas/{id}/checkin").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers("/reservas/{id}/checkout").hasAnyRole("ADMIN", "RECEPCIONISTA")
+
+                        // Operaciones de Habitaciones
                         .requestMatchers(HttpMethod.POST, "/habitaciones/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/habitaciones/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/habitaciones/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/habitaciones/**").hasAnyRole("ADMIN", "RECEPCIONISTA")
 
-                        // Tod lo demas
+                        // Operaciones de Tipos de Habitación
+                        .requestMatchers(HttpMethod.POST, "/tipos-habitacion/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/tipos-habitacion/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/tipos-habitacion/**").hasRole("ADMIN")
+
+                        // Endpoints de cliente propio (antes de las reglas genéricas de clientes)
+                        .requestMatchers("/clientes/me").authenticated()
+
+                        // Operaciones de Clientes Privadas (ADMIN/RECEPCIONISTA)
+                        .requestMatchers("/clientes/busqueda").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers("/clientes/**").hasAnyRole("ADMIN", "RECEPCIONISTA")
+
+                        // Endpoints accesibles por cualquier usuario autenticado (incluido CLIENTE)
+                        .requestMatchers("/reservas/mis-reservas").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/reservas").authenticated()
+                        .requestMatchers("/reservas/*/cancelar").authenticated()
+                        .requestMatchers("/pagos/mis-pagos").authenticated()
+                        .requestMatchers("/pagos/**").authenticated()
+
+                        // Todo lo demás
                         .anyRequest().authenticated())
 
                 // FILTRO JWT

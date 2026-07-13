@@ -24,4 +24,8 @@ export class ReservaService {
   obtenerMisReservas(): Observable<ReservaResponse[]> {
     return this.http.get<ReservaResponse[]>(`${this.apiUrl}/mis-reservas`);
   }
+
+  cancelarReserva(id: number): Observable<ReservaResponse> {
+    return this.http.put<ReservaResponse>(`${this.apiUrl}/${id}/cancelar`, {});
+  }
 }

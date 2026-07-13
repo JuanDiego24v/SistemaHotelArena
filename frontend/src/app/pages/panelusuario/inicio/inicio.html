@@ -1,0 +1,96 @@
+<div class="inicio-container" *ngIf="!loading">
+
+  <!-- Welcome header -->
+  <div class="welcome-card">
+    <div class="welcome-text">
+      <span class="welcome-label">Bienvenido de vuelta</span>
+      <h1 class="welcome-name">{{ nombreCompleto || 'Huésped' }}</h1>
+    </div>
+    <div class="welcome-badge">
+      <span class="hotel-name">Hotel Arena</span>
+    </div>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="quick-stats">
+    <div class="quick-card" [class.alert]="pagosPendientesCount > 0">
+      <span class="quick-icon">{{ pagosPendientesCount > 0 ? '⚠️' : '✅' }}</span>
+      <div class="quick-info">
+        <span class="quick-value">{{ pagosPendientesCount }}</span>
+        <span class="quick-label">{{ pagosPendientesCount === 1 ? 'pago pendiente' : 'pagos pendientes' }}</span>
+      </div>
+      <a routerLink="/panelusuario/pagos" class="quick-link" *ngIf="pagosPendientesCount > 0">Ver →</a>
+    </div>
+
+    <div class="quick-card">
+      <span class="quick-icon">🛎</span>
+      <div class="quick-info">
+        <span class="quick-value">{{ solicitudesRecientes.length }}</span>
+        <span class="quick-label">{{ solicitudesRecientes.length === 1 ? 'solicitud de servicio' : 'solicitudes de servicio' }}</span>
+      </div>
+      <a routerLink="/panelusuario/servicios" class="quick-link">Ver →</a>
+    </div>
+  </div>
+
+  <!-- Active reservation -->
+  <div class="section-title-row">
+    <h2 class="section-title">Reserva activa</h2>
+  </div>
+
+  <div class="reservation-card" *ngIf="reservaActiva">
+    <div class="reservation-header">
+      <span class="reservation-id">#{{ reservaActiva.idReserva }}</span>
+      <span class="badge" [ngClass]="estadoBadgeClass(reservaActiva.estado)">{{ reservaActiva.estado }}</span>
+    </div>
+    <div class="reservation-details">
+      <div class="detail-item">
+        <span class="detail-label">Check-in</span>
+        <span class="detail-value">{{ formatFecha(reservaActiva.fechaInicio) }}</span>
+      </div>
+      <div class="detail-divider">→</div>
+      <div class="detail-item">
+        <span class="detail-label">Check-out</span>
+        <span class="detail-value">{{ formatFecha(reservaActiva.fechaFin) }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Noches</span>
+        <span class="detail-value">{{ noches(reservaActiva.fechaInicio, reservaActiva.fechaFin) }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Habitación</span>
+        <span class="detail-value">#{{ reservaActiva.idHabitacion }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Total</span>
+        <span class="detail-value highlight">S/ {{ reservaActiva.costoTotal | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-reservation" *ngIf="!reservaActiva">
+    <span class="empty-icon">🛏</span>
+    <p>No tienes ninguna reserva activa en este momento.</p>
+    <a routerLink="/rooms" class="btn-reserve">Reservar habitación →</a>
+  </div>
+
+  <!-- Recent service requests -->
+  <div class="section-title-row mt-4" *ngIf="solicitudesRecientes.length > 0">
+    <h2 class="section-title">Solicitudes recientes</h2>
+    <a routerLink="/panelusuario/servicios" class="section-link">Ver todas →</a>
+  </div>
+
+  <div class="solicitudes-list" *ngIf="solicitudesRecientes.length > 0">
+    <div class="solicitud-item" *ngFor="let s of solicitudesRecientes">
+      <div class="solicitud-info">
+        <span class="solicitud-nombre">{{ s.servicio.nombre }}</span>
+        <span class="solicitud-fecha">{{ formatFecha(s.fechaSolicitud) }}</span>
+      </div>
+      <span class="badge" [ngClass]="estadoBadgeClass(s.estado)">{{ s.estado }}</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="loading-state" *ngIf="loading">
+  <span>Cargando tu panel...</span>
+</div>

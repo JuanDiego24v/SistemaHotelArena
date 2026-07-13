@@ -14,6 +14,7 @@ public class CrearReservaRequest {
     // Campos para creación/búsqueda automática de cliente
     private String dni;
     private String nombre;
+    private String apellido;
     private String email;
     private String telefono;
 
@@ -72,6 +73,14 @@ public class CrearReservaRequest {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getApellido() {
+        return apellido;
+    }
+
+    public void setApellido(String apellido) {
+        this.apellido = apellido;
     }
 
     public String getEmail() {

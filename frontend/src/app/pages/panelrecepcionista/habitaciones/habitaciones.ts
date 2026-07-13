@@ -20,8 +20,8 @@ import { RecepcionistaService } from '../../../services/recepcionista.service';
         <div class="room-status">{{ hab.estado }}</div>
         
         <div class="room-actions">
-          <button (click)="cambiarEstado(hab.idHabitacion, 'DISPONIBLE')" *ngIf="hab.estado !== 'DISPONIBLE'">Liberar</button>
-          <button (click)="cambiarEstado(hab.idHabitacion, 'MANTENIMIENTO')" *ngIf="hab.estado === 'DISPONIBLE'">Mantenimiento</button>
+          <button (click)="cambiarEstado(hab.id, 'DISPONIBLE')" *ngIf="hab.estado !== 'DISPONIBLE'">Liberar</button>
+          <button (click)="cambiarEstado(hab.id, 'MANTENIMIENTO')" *ngIf="hab.estado === 'DISPONIBLE'">Mantenimiento</button>
         </div>
       </div>
     </div>

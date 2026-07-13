@@ -9,10 +9,11 @@ import com.proyecto.sistema_hotel.dto.Cliente.CrearClienteRequest;
 import com.proyecto.sistema_hotel.dto.Reserva.ReservaResponse;
 import com.proyecto.sistema_hotel.dto.Cliente.ClienteResponse;
 import com.proyecto.sistema_hotel.entity.ClienteEntity;
-import com.proyecto.sistema_hotel.entity.ReservaEntity;
 import com.proyecto.sistema_hotel.mapper.ClienteMapper;
 import com.proyecto.sistema_hotel.mapper.ReservaMapper;
 import com.proyecto.sistema_hotel.repository.ClienteRepository;
+import com.proyecto.sistema_hotel.repository.UsuarioRepository;
+import com.proyecto.sistema_hotel.entity.UsuarioEntity;
 
 @Service
 public class ClienteService {
@@ -20,11 +21,14 @@ public class ClienteService {
     private final ClienteRepository repository;
     private final ClienteMapper mapper;
     private final ReservaMapper reservaMapper;
+    private final UsuarioRepository usuarioRepository;
 
-    public ClienteService(ClienteRepository repository, ClienteMapper mapper, ReservaMapper reservaMapper) {
+    public ClienteService(ClienteRepository repository, ClienteMapper mapper, ReservaMapper reservaMapper,
+            UsuarioRepository usuarioRepository) {
         this.repository = repository;
         this.mapper = mapper;
         this.reservaMapper = reservaMapper;
+        this.usuarioRepository = usuarioRepository;
     }
 
     public ClienteResponse crear(CrearClienteRequest request) {
@@ -79,30 +83,58 @@ public class ClienteService {
                 .orElse(null);
     }
 
-    public ClienteResponse obtenerClienteAutenticado() {
+    public ClienteEntity obtenerOCrearCliente(String email) {
+        return repository.findByCorreo(email)
+                .orElseGet(() -> {
+                    UsuarioEntity usuario = usuarioRepository.findByEmail(email)
+                            .orElseThrow(() -> new RuntimeException("Usuario no encontrado con correo: " + email));
 
+                    ClienteEntity nuevo = new ClienteEntity();
+                    nuevo.setCorreo(email);
+
+                    // Dividir el nombre completo si es posible
+                    String fullName = usuario.getNombre();
+                    if (fullName != null && fullName.contains(" ")) {
+                        int lastSpace = fullName.lastIndexOf(" ");
+                        nuevo.setNombre(fullName.substring(0, lastSpace));
+                        nuevo.setApellido(fullName.substring(lastSpace + 1));
+                    } else {
+                        nuevo.setNombre(fullName != null ? fullName : "Usuario");
+                        nuevo.setApellido(".");
+                    }
+                    nuevo.setTelefono("");
+                    nuevo.setDocumento(null);
+
+                    return repository.save(nuevo);
+                });
+    }
+
+    public ClienteResponse obtenerClienteAutenticado() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        ClienteEntity cliente = repository.findByCorreo(email)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        ClienteEntity cliente = obtenerOCrearCliente(email);
 
         return mapper.toResponse(cliente);
     }
 
     public ClienteResponse actualizarClienteAutenticado(CrearClienteRequest request) {
-
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        ClienteEntity cliente = repository.findByCorreo(email)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        ClienteEntity cliente = obtenerOCrearCliente(email);
 
         cliente.setNombre(request.getNombre());
         cliente.setApellido(request.getApellido());
         cliente.setCorreo(request.getCorreo());
+        if (request.getTelefono() != null) {
+            cliente.setTelefono(request.getTelefono());
+        }
+        if (request.getDocumento() != null) {
+            cliente.setDocumento(request.getDocumento());
+        }
 
         return mapper.toResponse(repository.save(cliente));
     }

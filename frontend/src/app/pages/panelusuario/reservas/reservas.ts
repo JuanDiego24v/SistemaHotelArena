@@ -18,16 +18,31 @@ export class MisReservasComponent implements OnInit {
   constructor(private reservaService: ReservaService) {}
 
   ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
     this.reservaService.obtenerMisReservas().subscribe({
       next: (data) => {
         this.reservas = data;
         this.loading = false;
       },
-      error: (err) => {
-        console.error('Error fetching reservations:', err);
+      error: () => {
         this.error = 'No se pudieron cargar tus reservas. Intenta nuevamente más tarde.';
         this.loading = false;
       }
     });
+  }
+
+  cancelar(id: number): void {
+    if (!confirm('¿Seguro que deseas cancelar esta reserva?')) return;
+    this.reservaService.cancelarReserva(id).subscribe({
+      next: () => this.cargar(),
+      error: () => alert('No se pudo cancelar la reserva.')
+    });
+  }
+
+  puedeCanc(estado: string): boolean {
+    return estado === 'PENDIENTE' || estado === 'CONFIRMADA';
   }
 }

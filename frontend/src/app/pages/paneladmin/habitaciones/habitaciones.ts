@@ -31,16 +31,16 @@ import { RecepcionistaService } from '../../../services/recepcionista.service';
             <td>{{ hab.tipoHabitacionNombre }}</td>
             <td>\${{ hab.precio }}</td>
             <td>
-              <select class="status-select" [ngModel]="hab.estado" (ngModelChange)="cambiarEstado(hab.idHabitacion, $event)">
+              <select class="status-select" [ngModel]="hab.estado" (ngModelChange)="cambiarEstado(hab.id, $event)">
                 <option value="DISPONIBLE">Disponible</option>
                 <option value="OCUPADA">Ocupada</option>
                 <option value="MANTENIMIENTO">Mantenimiento</option>
               </select>
             </td>
             <td class="actions">
-              <button class="btn-icon" (click)="verHistorial(hab.idHabitacion)" title="Ver Historial"><i class="icon-history"></i></button>
+              <button class="btn-icon" (click)="verHistorial(hab.id)" title="Ver Historial"><i class="icon-history"></i></button>
               <button class="btn-icon" (click)="editar(hab)" title="Editar"><i class="icon-edit"></i></button>
-              <button class="btn-icon delete" (click)="eliminar(hab.idHabitacion)" title="Eliminar"><i class="icon-trash"></i></button>
+              <button class="btn-icon delete" (click)="eliminar(hab.id)" title="Eliminar"><i class="icon-trash"></i></button>
             </td>
           </tr>
         </tbody>
@@ -89,7 +89,7 @@ import { RecepcionistaService } from '../../../services/recepcionista.service';
           <div class="form-group">
             <label>Tipo</label>
             <select [(ngModel)]="form.tipoHabitacionId" name="tipoId" required>
-              <option *ngFor="let t of tipos" [value]="t.idTipo">{{ t.nombre }}</option>
+              <option *ngFor="let t of tipos" [value]="t.id">{{ t.nombre }}</option>
             </select>
           </div>
           <div class="form-group">
@@ -138,7 +138,7 @@ export class AdminHabitacionesComponent implements OnInit {
   historial: any[] = [];
   mostrarModal = false;
   editando = false;
-  form = { idHabitacion: 0, numero: '', precio: 0, tipoHabitacionId: 0 };
+  form = { id: 0, numero: '', precio: 0, tipoHabitacionId: 0 };
 
   constructor(
     private adminService: AdminService,
@@ -167,17 +167,17 @@ export class AdminHabitacionesComponent implements OnInit {
 
   abrirModal() {
     this.editando = false;
-    this.form = { idHabitacion: 0, numero: '', precio: 0, tipoHabitacionId: this.tipos[0]?.idTipo || 0 };
+    this.form = { id: 0, numero: '', precio: 0, tipoHabitacionId: this.tipos[0]?.id || 0 };
     this.mostrarModal = true;
   }
 
   editar(hab: any) {
     this.editando = true;
-    this.form = { 
-        idHabitacion: hab.idHabitacion, 
-        numero: hab.numero, 
-        precio: hab.precio, 
-        tipoHabitacionId: hab.tipoHabitacionId 
+    this.form = {
+        id: hab.id,
+        numero: hab.numero,
+        precio: hab.precio,
+        tipoHabitacionId: hab.tipoHabitacionId
     };
     this.mostrarModal = true;
   }
@@ -190,7 +190,7 @@ export class AdminHabitacionesComponent implements OnInit {
 
   guardar() {
     if (this.editando) {
-      this.adminService.actualizarHabitacion(this.form.idHabitacion, this.form).subscribe(() => {
+      this.adminService.actualizarHabitacion(this.form.id, this.form).subscribe(() => {
         this.mostrarModal = false;
         this.cargar();
       });

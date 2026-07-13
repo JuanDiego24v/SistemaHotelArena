@@ -14,8 +14,7 @@
     <p>{{ error }}</p>
   </div>
 
-  <div *ngIf="!loading && !error && cliente" class="perfil-card glass-panel">
-    
+  <div *ngIf="!loading && !error && cliente && !editando" class="perfil-card glass-panel">
     <div class="avatar-section">
       <div class="avatar-circle">
         <span class="avatar-initials">{{ getInitials() }}</span>
@@ -46,6 +45,51 @@
         <span class="info-value">{{ cliente.telefono || 'No registrado' }}</span>
       </div>
     </div>
-    
+
+    <div class="perfil-actions">
+      <button class="btn-edit" (click)="abrirEdicion()">Editar información</button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && editando" class="perfil-card glass-panel">
+    <div class="avatar-section">
+      <div class="avatar-circle">
+        <span class="avatar-initials">{{ getInitials() }}</span>
+      </div>
+      <h2 class="user-fullname">Editando perfil</h2>
+    </div>
+
+    <form (ngSubmit)="guardar()" class="edit-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombres</label>
+          <input type="text" [(ngModel)]="form.nombre" name="nombre" required>
+        </div>
+        <div class="form-group">
+          <label>Apellidos</label>
+          <input type="text" [(ngModel)]="form.apellido" name="apellido" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Correo Electrónico</label>
+        <input type="email" [(ngModel)]="form.correo" name="correo" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Documento de Identidad</label>
+          <input type="text" [(ngModel)]="form.documento" name="documento">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" [(ngModel)]="form.telefono" name="telefono">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="cancelarEdicion()">Cancelar</button>
+        <button type="submit" class="btn-save" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
   </div>
 </div>

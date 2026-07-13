@@ -1,0 +1,91 @@
+<div class="panel-section">
+  <h1 class="section-title">Mis Servicios</h1>
+  <p class="section-desc">Servicios disponibles, solicitudes realizadas y pagos pendientes.</p>
+
+  <div *ngIf="loading" class="card"><p>Cargando información...</p></div>
+  <div *ngIf="error && !loading" class="card error"><p>{{ error }}</p></div>
+
+  <section *ngIf="!loading" class="block">
+    <h2>Servicios disponibles</h2>
+    <div *ngIf="misReservas.length === 0" class="card">
+      <p>Necesitas una reserva activa (confirmada u hospedado) para solicitar servicios.</p>
+    </div>
+    <div class="grid">
+      <article class="item" *ngFor="let s of serviciosDisponibles">
+        <h3>{{ s.nombre }}</h3>
+        <p>{{ s.descripcion }}</p>
+        <p class="meta">Categoría: {{ s.categoria }}</p>
+        <p class="meta">Precio: {{ s.precio ? ('S/ ' + s.precio) : 'Consultar' }}</p>
+        <button
+          class="btn-solicitar"
+          [disabled]="misReservas.length === 0"
+          (click)="abrirModal(s)">
+          Solicitar
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <section *ngIf="!loading" class="block">
+    <h2>Mis solicitudes</h2>
+    <div class="card" *ngIf="misSolicitudes.length === 0">
+      <p>Aún no tienes solicitudes registradas.</p>
+    </div>
+    <div class="card" *ngFor="let sol of misSolicitudes">
+      <p><strong>#{{ sol.idSolicitud }}</strong> - {{ sol.servicio.nombre }}</p>
+      <p>Estado: {{ sol.estado }}</p>
+      <p>Reserva: {{ sol.idReserva }}</p>
+      <p>Fecha: {{ sol.fechaSolicitud | date:'short' }}</p>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" *ngIf="modalAbierto" (click)="cerrarModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3>Solicitar servicio</h3>
+    <p class="modal-servicio">{{ servicioSeleccionado?.nombre }}</p>
+
+    <div class="form-group">
+      <label>Reserva activa</label>
+      <select [(ngModel)]="reservaIdSeleccionada" name="reserva">
+        <option [ngValue]="null" disabled>Selecciona una reserva</option>
+        <option *ngFor="let r of misReservas" [ngValue]="r.idReserva">
+          #{{ r.idReserva }} — Hab. {{ r.idHabitacion }} ({{ r.estado }})
+        </option>
+      </select>
+    </div>
+
+    <div class="tiempo-hint" *ngIf="getTiempoInfo()">
+      <span class="hint-icon">🕐</span>
+      {{ getTiempoInfo() }}
+    </div>
+
+    <div class="form-group" *ngFor="let campo of getDetalleCampos()">
+      <label>{{ campo.label }}</label>
+      <input
+        [type]="campo.type"
+        [min]="campo.type === 'number' ? 1 : null"
+        [placeholder]="campo.placeholder || ''"
+        [(ngModel)]="detalleForm[campo.key]"
+        [name]="'detalle-' + campo.key"
+        [disabled]="enviando">
+    </div>
+
+    <div class="form-group">
+      <label>Observaciones (opcional)</label>
+      <textarea [(ngModel)]="observaciones" name="obs" rows="3" placeholder="Ej: Sin azúcar, por favor..." [disabled]="enviando"></textarea>
+    </div>
+
+    <p class="error-msg" *ngIf="solicitudError">{{ solicitudError }}</p>
+
+    <div class="modal-actions">
+      <button class="btn-cancel-modal" (click)="cerrarModal()">Cancelar</button>
+      <button
+        class="btn-confirm"
+        [disabled]="!reservaIdSeleccionada || enviando"
+        (click)="solicitarServicio()">
+        {{ enviando ? 'Enviando...' : 'Confirmar solicitud' }}
+      </button>
+    </div>
+  </div>
+</div>

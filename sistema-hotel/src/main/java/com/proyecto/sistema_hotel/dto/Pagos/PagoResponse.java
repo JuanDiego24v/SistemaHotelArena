@@ -10,6 +10,7 @@ public class PagoResponse {
     private BigDecimal monto;
     private LocalDateTime fechaPago;
     private Long idReserva;
+    private Long idSolicitud;
 
     public Long getIdPago() {
         return idPago;
@@ -49,5 +50,13 @@ public class PagoResponse {
 
     public void setIdReserva(Long idReserva) {
         this.idReserva = idReserva;
+    }
+
+    public Long getIdSolicitud() {
+        return idSolicitud;
+    }
+
+    public void setIdSolicitud(Long idSolicitud) {
+        this.idSolicitud = idSolicitud;
     }
 }

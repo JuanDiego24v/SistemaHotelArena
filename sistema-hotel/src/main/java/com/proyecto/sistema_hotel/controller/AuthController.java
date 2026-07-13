@@ -14,7 +14,6 @@ import com.proyecto.sistema_hotel.dto.Login.LoginRequest;
 import com.proyecto.sistema_hotel.dto.Login.LoginResponse;
 import com.proyecto.sistema_hotel.dto.Usuario.UsuarioRequest;
 import com.proyecto.sistema_hotel.dto.Usuario.UsuarioResponse;
-import com.proyecto.sistema_hotel.entity.UsuarioEntity;
 import com.proyecto.sistema_hotel.security.JwtProvider;
 
 @RestController

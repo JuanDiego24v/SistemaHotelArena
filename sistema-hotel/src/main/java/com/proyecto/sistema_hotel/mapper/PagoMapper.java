@@ -31,6 +31,10 @@ public class PagoMapper {
             response.setIdReserva(entity.getReserva().getIdReserva());
         }
 
+        if (entity.getSolicitud() != null) {
+            response.setIdSolicitud(entity.getSolicitud().getIdSolicitud());
+        }
+
         return response;
     }
 }

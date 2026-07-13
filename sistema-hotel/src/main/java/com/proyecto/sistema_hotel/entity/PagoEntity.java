@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.proyecto.sistema_hotel.enums.EstadoPago;
+import com.proyecto.sistema_hotel.servicios_hotel.entity.SolicitudServicioEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,6 +15,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -39,9 +41,13 @@ public class PagoEntity {
     @Column(name = "metodo_pago", length = 50)
     private String metodoPago;
 
-    @OneToOne(fetch = FetchType.LAZY) // Recomendado: LAZY para escalabilidad
-    @JoinColumn(name = "id_reserva", unique = true)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_reserva", unique = true, nullable = true)
     private ReservaEntity reserva;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "id_solicitud", nullable = true)
+    private SolicitudServicioEntity solicitud;
 
     public PagoEntity() {
     }
@@ -101,5 +107,13 @@ public class PagoEntity {
 
     public void setReserva(ReservaEntity reserva) {
         this.reserva = reserva;
+    }
+
+    public SolicitudServicioEntity getSolicitud() {
+        return solicitud;
+    }
+
+    public void setSolicitud(SolicitudServicioEntity solicitud) {
+        this.solicitud = solicitud;
     }
 }

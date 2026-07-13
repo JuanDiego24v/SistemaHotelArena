@@ -1,0 +1,170 @@
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <div>
+      <p class="page-tag">Servicios del hotel</p>
+      <h1 class="page-title">Todo lo que necesitas<br>durante tu <em>estadía</em></h1>
+      <p class="page-desc">
+        Explora los servicios disponibles de Hotel Arena y solicita atención para tu reserva.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <button class="filter-btn" [class.active]="filtroCategoria() === 'all'" (click)="filtrarCategoria('all')">
+    Todos
+  </button>
+
+  @for (categoria of categorias(); track categoria) {
+    <button class="filter-btn" [class.active]="filtroCategoria() === categoria" (click)="filtrarCategoria(categoria)">
+      {{ categoria }}
+    </button>
+  }
+</div>
+
+<!-- SERVICES -->
+<section class="services-section">
+  <div class="services-grid">
+    @if (loading()) {
+      <div class="loading">Cargando servicios...</div>
+    } @else if (errorMsg()) {
+      <div class="error-msg">{{ errorMsg() }}</div>
+    } @else if (serviciosFiltrados().length === 0) {
+      <p class="no-results">No hay servicios disponibles en esta categoría.</p>
+    } @else {
+      @for (servicio of serviciosFiltrados(); track servicio.idServicio) {
+        <article class="service-card">
+          <div class="img-wrap">
+            <img [src]="getServicioImage(servicio)" [alt]="servicio.nombre">
+          </div>
+
+          <div class="card-body">
+            <p class="service-cat">{{ servicio.categoria || 'Servicio' }}</p>
+            <h3 class="service-title">{{ servicio.nombre }}</h3>
+            <p class="service-desc">{{ servicio.descripcion }}</p>
+
+            <div class="service-meta">
+              <span class="badge badge-available">Disponible</span>
+              <span class="schedule-note">{{ getProgramacionText(servicio) }}</span>
+            </div>
+
+            <div class="price-row">
+              <div class="price-amount">{{ getPrecioText(servicio) }}</div>
+              <div class="price-suffix">{{ servicio.precio ? '/ solicitud' : '' }}</div>
+            </div>
+
+            <button class="btn-solicitar" type="button" (click)="openModal(servicio)">
+              Solicitar Servicio
+            </button>
+          </div>
+        </article>
+      }
+    }
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer-simple">
+  <span class="wordmark">Hotel Arena</span>
+  <span>© 2026 Hotel Arena · Lima, Perú</span>
+</footer>
+
+<!-- REQUEST MODAL -->
+<div class="modal-overlay" [class.open]="isModalOpen()" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <p class="modal-tag">Solicitud de Servicio</p>
+      <h3 class="modal-title">{{ selectedServicio()?.nombre }}</h3>
+      <button class="modal-close" type="button" (click)="closeModal()" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="request-summary">
+        <div>
+          <div class="summary-label">Servicio</div>
+          <div class="summary-value">{{ selectedServicio()?.nombre }}</div>
+        </div>
+        <div class="summary-price">
+          <div class="summary-label">Costo</div>
+          <div class="summary-value">{{ getPrecioText(selectedServicio()) }}</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="idReserva">Código de reserva</label>
+        <input
+          id="idReserva"
+          type="number"
+          min="1"
+          class="form-input"
+          placeholder="Ej. 1024"
+          [(ngModel)]="solicitudForm.idReserva"
+          [disabled]="isSubmitting()">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="observaciones">Observaciones</label>
+        <textarea
+          id="observaciones"
+          class="form-input textarea"
+          rows="4"
+          placeholder="Indica horarios, preferencias o detalles para el equipo del hotel."
+          [(ngModel)]="solicitudForm.observaciones"
+          [disabled]="isSubmitting()"></textarea>
+      </div>
+
+      @if (getTiempoInfo()) {
+        <div class="tiempo-hint">
+          <span class="hint-icon">🕐</span>
+          {{ getTiempoInfo() }}
+        </div>
+      }
+
+      @if (getDetalleConfig()) {
+        @for (campo of getDetalleCampos(); track campo.key) {
+          <div class="form-group">
+            <label class="form-label" [for]="'detalle-' + campo.key">{{ campo.label }}</label>
+            <input
+              [id]="'detalle-' + campo.key"
+              [type]="campo.type"
+              [min]="campo.type === 'number' ? 1 : null"
+              class="form-input"
+              [placeholder]="campo.placeholder || ''"
+              [(ngModel)]="solicitudForm.detalle[campo.key]"
+              [disabled]="isSubmitting()">
+          </div>
+        }
+      } @else {
+        <p class="modal-note">
+          No se pudo identificar el tipo de servicio para mostrar sus campos específicos.
+        </p>
+      }
+
+      @if (solicitudError()) {
+        <p class="request-error">{{ solicitudError() }}</p>
+      }
+
+      <button class="btn-confirm" type="button" (click)="crearSolicitud()" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Enviando...' : 'Confirmar Solicitud' }}
+      </button>
+
+      <p class="modal-note">
+        La solicitud quedará pendiente hasta que recepción la revise y confirme.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" [class.open]="isSuccessOpen()">
+  <div class="success-box">
+    <div class="success-icon">✓</div>
+    <h3 class="success-title">Solicitud Registrada</h3>
+    <p class="success-msg">Tu solicitud fue enviada correctamente y será revisada por recepción.</p>
+    <div class="success-code">#SER-{{ solicitudIdStr() }}</div>
+    <p class="success-msg small">Estado inicial: <strong>Pendiente</strong></p>
+    <button class="btn-close-success" type="button" (click)="closeSuccess()">Cerrar</button>
+  </div>
+</div>
